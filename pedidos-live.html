@@ -227,8 +227,39 @@ header h1{
 }
 
 .item{
-    margin-bottom:6px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:8px;
     color:#ccc;
+}
+
+/* Foto del producto: ícono de caja de fondo y la foto encima (si no hay o
+   no carga, queda el ícono). Fondo blanco porque casi todas las fotos de
+   producto vienen sobre blanco. */
+.prod-foto{
+    position:relative;
+    flex:none;
+    display:grid;
+    place-items:center;
+    width:56px;
+    height:56px;
+    overflow:hidden;
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:10px;
+    color:#55556a;
+    font-size:20px;
+}
+
+.prod-foto img{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    padding:3px;
+    background:#fff;
+    object-fit:contain;
 }
 
 .actions{
@@ -636,10 +667,17 @@ header h1{
 
 .det-items li{
     display:grid;
-    grid-template-columns:auto minmax(0, 1fr) auto;
+    grid-template-columns:auto auto minmax(0, 1fr) auto;
+    align-items:center;
     gap:10px;
     padding:8px 0;
     border-bottom:1px dashed var(--border);
+}
+
+.det-items .prod-foto{
+    width:48px;
+    height:48px;
+    font-size:17px;
 }
 
 .det-qty{
@@ -1350,7 +1388,7 @@ header h1{
 </div>
 
 <script src="js/tienda-cierre.js?v=1"></script>
-<script type="module" src="./pedidos-live.js?v=6"></script>
+<script type="module" src="./pedidos-live.js?v=7"></script>
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

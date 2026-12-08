@@ -525,8 +525,11 @@ function renderOrders(pedidos) {
           <strong>Productos:</strong>
           ${(pedido.items || []).map(item => `
             <div class="item">
-              ${escapeHtml(item.name || "Producto")} x${escapeHtml(item.qty || 1)}
-              — $${Number(item.subtotal || ((item.price || 0) * (item.qty || 1))).toLocaleString("es-AR")}
+              ${fotoProducto(item)}
+              <span>
+                ${escapeHtml(item.name || "Producto")} x${escapeHtml(item.qty || 1)}
+                — $${Number(item.subtotal || ((item.price || 0) * (item.qty || 1))).toLocaleString("es-AR")}
+              </span>
             </div>
           `).join("")}
         </div>
@@ -577,6 +580,38 @@ function getPaymentLabel(payment) {
   if (payment === "efectivo") return "Efectivo en local";
   return payment || "Sin especificar";
 }
+
+// Foto de cada producto del pedido. El servidor la copia del producto
+// (campo img) al guardar el pedido, así que no hay que leer nada más de la
+// base. Sin foto, o si el link no carga, queda el ícono de caja de fondo.
+function fotoProducto(item) {
+  const src = urlDeFoto(item.img || item.image);
+  return `
+    <span class="prod-foto" aria-hidden="true">
+      <i class="fas fa-box"></i>
+      ${src ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async">` : ""}
+    </span>`;
+}
+
+// Solo links web o del propio sitio (los pedidos viejos los guardaba el
+// navegador del cliente, así que no se usa cualquier cosa como foto).
+function urlDeFoto(valor) {
+  const texto = String(valor || "").trim();
+  if (!texto) return "";
+  try {
+    const url = new URL(texto, location.href);
+    if (url.protocol === "https:" || url.protocol === "http:") return url.href;
+    if (url.protocol === "data:" && /^data:image\//i.test(texto)) return texto;
+  } catch (e) { /* link inválido: sin foto */ }
+  return "";
+}
+
+document.addEventListener("error", (e) => {
+  const img = e.target;
+  if (img instanceof HTMLImageElement && img.parentElement?.classList.contains("prod-foto")) {
+    img.remove();
+  }
+}, true);
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -706,6 +741,7 @@ function detalleHtml(pedido) {
     const linea = Number(item.subtotal || precio * qty);
     return `
       <li>
+        ${fotoProducto(item)}
         <span class="det-qty">${escapeHtml(qty)}×</span>
         <span class="det-prod">${escapeHtml(item.name || "Producto")}
           ${item.brand || precio ? `<small>${escapeHtml([item.brand, precio ? plata(precio) + " c/u" : ""].filter(Boolean).join(" · "))}</small>` : ""}
